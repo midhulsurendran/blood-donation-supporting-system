@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    body { background: url('https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=2053&auto=format&fit=crop') no-repeat center center fixed !important; background-size: cover !important; }
+    .dashboard-container { background: rgba(255, 255, 255, 0.95); padding: 30px; border-radius: 20px; box-shadow: 0 0 25px rgba(0, 86, 179, 0.2); border-top: 8px solid #0056b3; }
+    textarea { width: 100%; padding: 12px 15px; margin-bottom: 10px; border: 2px solid #e1e5eb; border-radius: 8px; font-family: inherit; }
+    textarea:focus { border-color: #0056b3; outline: none; }
+</style>
+
+<div class="dashboard dashboard-container">
+    <h1 style="color: #0056b3;">👋 Hello, {{ user }} (Requester)</h1>
+    <p>Manage your emergency blood requests and view hospital availability.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-messages" style="margin-top: 15px;">
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+        <div class="card" style="border-left: 5px solid #0056b3;">
+            <h3 style="color: #0056b3;">🚑 New Request</h3>
+            <form action="{{ url_for('add_request') }}" method="POST">
+                <input type="text" name="patient_name" placeholder="Patient Name" required>
+                <select name="blood_group" required>
+                    <option value="">Required Group</option>
+                    <option value="A+">A+</option><option value="A-">A-</option>
+                    <option value="B+">B+</option><option value="B-">B-</option>
+                    <option value="O+">O+</option><option value="O-">O-</option>
+                    <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                </select>
+                <input type="text" name="district" placeholder="District (e.g., Ernakulam, Thrissur)" required>
+                <textarea name="address" rows="3" placeholder="Hospital Name & Exact Address" required></textarea>
+                <button type="submit" style="background-color: #0056b3;">Submit Request</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>📄 My Requests</h3>
+            <div style="overflow-x: auto;">
+                <table border="1" cellpadding="8">
+                    <thead><tr><th>Patient</th><th>Group</th><th>Location</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for req in my_requests %}
+                        <tr>
+                            <td>{{ req['patient_name'] }}</td>
+                            <td class="blood-type">{{ req['blood_group'] }}</td>
+                            <td><small>{{ req['address'] }}<br><b>{{ req['district'] }}</b></small></td>
+                            <td><span class="status-badge status-{{ req['status']|lower }}">{{ req['status'] }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    {% if matched_donors %}
+    <div class="card" style="margin-top:20px; border: 2px solid #c3e6cb; background: #f0fff4;">
+        <h3 style="color: #155724;">✅ Matched Verified Donors</h3>
+        <table border="1" cellpadding="8" style="background: white;">
+            <thead><tr><th>Donor Name</th><th>Group</th><th>Contact</th></tr></thead>
+            <tbody>
+                {% for donor in matched_donors %}
+                <tr>
+                    <td>{{ donor['username'] }}</td>
+                    <td class="blood-type">{{ donor['blood_group'] }}</td>
+                    <td style="font-weight: bold;">{{ donor['contact'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+    
+    <div class="card" style="margin-top:20px; background-color: #f8f9fa;">
+        <h3>🏥 Hospital Blood Availability</h3>
+        <table border="1" cellpadding="8">
+            <thead><tr><th>Hospital</th><th>Location</th><th>Group</th><th>Units</th></tr></thead>
+            <tbody>
+                {% for item in inventory %}
+                <tr>
+                    <td>{{ item['hospital_name'] }}</td>
+                    <td>{{ item['location'] }}</td>
+                    <td class="blood-type">{{ item['blood_group'] }}</td>
+                    <td>{{ item['quantity'] }} Units</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

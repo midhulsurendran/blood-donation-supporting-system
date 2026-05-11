@@ -1,0 +1,310 @@
+/* =========================================
+   1. GLOBAL RESET & BODY
+   ========================================= */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    /* Default Professional Medical Background (overridden on specific pages) */
+    background: url('https://images.unsplash.com/photo-1615461066841-6116e61058f5?q=80&w=1883&auto=format&fit=crop') no-repeat center center fixed;
+    background-size: cover;
+    color: #333;
+    line-height: 1.6;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* =========================================
+   2. NAVIGATION BAR (Glassmorphism)
+   ========================================= */
+.navbar {
+    background-color: rgba(255, 255, 255, 0.95);
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    backdrop-filter: blur(10px);
+}
+
+.nav-brand {
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: #d9534f; /* Blood Red */
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: 0.5px;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #444;
+    margin-left: 20px;
+    font-weight: 600;
+    transition: color 0.3s ease, transform 0.2s;
+    display: inline-block;
+}
+
+.nav-links a:hover {
+    color: #d9534f;
+    transform: translateY(-2px);
+}
+
+/* =========================================
+   3. LAYOUT & CARDS (Dashboards)
+   ========================================= */
+.container {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 0 20px;
+    flex: 1;
+}
+
+/* General Dashboard Card Style */
+.card {
+    background: rgba(255, 255, 255, 0.98); 
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    margin-bottom: 20px;
+    backdrop-filter: blur(5px);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+    box-shadow: 0 12px 25px rgba(0,0,0,0.12);
+}
+
+/* =========================================
+   4. FORMS & INPUT STYLING
+   ========================================= */
+.form-box {
+    width: 100%;
+}
+
+label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: #444;
+    font-size: 0.95rem;
+}
+
+.input-group {
+    margin-bottom: 18px;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="number"],
+select {
+    width: 100%;
+    padding: 12px 15px;
+    margin-bottom: 5px; 
+    border: 2px solid #e1e5eb;
+    border-radius: 8px;
+    font-size: 1rem;
+    color: #333;
+    transition: border-color 0.3s, box-shadow 0.3s, background-color 0.3s;
+    background-color: #fcfcfc;
+}
+
+input:focus, select:focus {
+    border-color: #d9534f;
+    outline: none;
+    box-shadow: 0 0 8px rgba(217, 83, 79, 0.2);
+    background-color: #fff;
+}
+
+/* =========================================
+   5. LOGIN, REGISTER & FORGOT PASSWORD PAGES
+   ========================================= */
+/* Centering Containers */
+.login-container, .register-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 80vh; 
+    padding: 20px;
+}
+
+/* Card Styling for Auth Pages */
+.login-card, .register-card {
+    background: rgba(255, 255, 255, 0.97);
+    max-width: 450px; 
+    width: 100%;
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2); 
+    border-top: 6px solid #d9534f; 
+}
+
+.login-card {
+    max-width: 420px; /* Slightly narrower for login */
+}
+
+.form-footer {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 0.95rem;
+    color: #666;
+}
+
+.form-footer a {
+    color: #d9534f;
+    font-weight: 700;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.form-footer a:hover {
+    color: #b52b27;
+    text-decoration: underline;
+}
+
+/* =========================================
+   6. BUTTONS
+   ========================================= */
+button, .btn-primary {
+    display: inline-block;
+    background-color: #d9534f;
+    color: white;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.05rem;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    transition: background 0.3s, transform 0.1s, box-shadow 0.3s;
+    box-shadow: 0 4px 10px rgba(217, 83, 79, 0.3);
+}
+
+button:hover, .btn-primary:hover {
+    background-color: #c9302c;
+    box-shadow: 0 6px 15px rgba(217, 83, 79, 0.4);
+}
+
+button:active, .btn-primary:active {
+    transform: scale(0.98);
+}
+
+/* =========================================
+   7. TABLES (Dashboards)
+   ========================================= */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+thead {
+    background-color: #2c3e50;
+    color: white;
+}
+
+th, td {
+    padding: 14px 15px;
+    text-align: left;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+th {
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+tbody tr:hover {
+    background-color: #f8faff; /* Very light blue hover */
+}
+
+.blood-type {
+    font-weight: 800;
+    color: #d9534f;
+    background: #fff0f0;
+    padding: 5px 10px;
+    border-radius: 6px;
+    display: inline-block;
+    border: 1px solid #fad2d2;
+}
+
+/* =========================================
+   8. STATUS BADGES & ALERTS (Flash Messages)
+   ========================================= */
+.status-badge {
+    padding: 6px 14px;
+    border-radius: 20px;
+    color: white;
+    font-size: 0.85rem;
+    font-weight: bold;
+    text-transform: capitalize;
+    display: inline-block;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.status-approved { background-color: #28a745; } /* Green */
+.status-rejected { background-color: #dc3545; } /* Red */
+.status-pending  { background-color: #ffc107; color: #333; } /* Yellow/Orange */
+
+/* Flash Messages */
+.flash-messages { 
+    margin-bottom: 20px; 
+}
+
+.alert {
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 0.95rem;
+    text-align: center;
+    font-weight: 600;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+
+.alert-success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+    border-left: 5px solid #28a745;
+}
+
+.alert-error {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+    border-left: 5px solid #dc3545;
+}
+
+.alert-info {
+    background-color: #e2e3e5;
+    color: #383d41;
+    border: 1px solid #d6d8db;
+    border-left: 5px solid #17a2b8;
+}
+
+/* =========================================
+   9. FOOTER
+   ========================================= */
+footer {
+    background-color: rgba(44, 62, 80, 0.95);
+    color: #ecf0f1;
+    text-align: center;
+    padding: 1.5rem;
+    margin-top: auto;
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}

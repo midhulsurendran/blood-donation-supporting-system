@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    body {
+        background: url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=2070&auto=format&fit=crop') no-repeat center center fixed !important;
+        background-size: cover !important;
+    }
+    .dashboard-panel {
+        background: rgba(245, 247, 250, 0.95);
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 0 25px rgba(0, 150, 255, 0.3);
+        border-top: 8px solid #0056b3;
+    }
+    h1, h3 { color: #0056b3 !important; }
+    
+    /* Small form layout fix */
+    .inventory-form {
+        display: grid; 
+        grid-template-columns: 2fr 2fr 1fr 1fr auto; 
+        gap: 10px; 
+        align-items: center;
+        background: #e8f4fd; 
+        padding: 15px; 
+        border-radius: 8px; 
+        margin-bottom: 20px;
+    }
+    @media (max-width: 900px) {
+        .inventory-form { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="dashboard dashboard-panel">
+    <h1 style="border-bottom: 2px solid #0056b3; padding-bottom: 10px; margin-bottom: 25px;">
+        🖥️ Admin Command Center
+    </h1>
+
+    <div class="card" style="border-left: 5px solid #0056b3;">
+        <h3>🏥 Manage Hospital Blood Stock</h3>
+        
+        <form action="{{ url_for('add_inventory') }}" method="POST" class="inventory-form">
+            <input type="text" name="hospital_name" placeholder="Hospital Name" required style="margin:0;">
+            <input type="text" name="location" placeholder="Location/District" required style="margin:0;">
+            <select name="blood_group" required style="margin:0;">
+                <option value="">Blood Group</option>
+                <option value="A+">A+</option><option value="A-">A-</option>
+                <option value="B+">B+</option><option value="B-">B-</option>
+                <option value="O+">O+</option><option value="O-">O-</option>
+                <option value="AB+">AB+</option><option value="AB-">AB-</option>
+            </select>
+            <input type="number" name="quantity" placeholder="Units" required style="margin:0;">
+            <button type="submit" style="background: #0056b3; width: auto; margin:0;">Add Stock</button>
+        </form>
+
+        <div style="overflow-x: auto;">
+            <table border="1" cellpadding="8">
+                <thead style="background-color: #0056b3;">
+                    <tr><th>Hospital Name</th><th>Location</th><th>Group</th><th>Units</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    {% for item in inventory %}
+                    <tr>
+                        <td>{{ item['hospital_name'] }}</td>
+                        <td>{{ item['location'] }}</td>
+                        <td class="blood-type">{{ item['blood_group'] }}</td>
+                        <td style="font-weight: bold;">{{ item['quantity'] }} Units</td>
+                        <td>
+                            <a href="{{ url_for('delete_inventory', id=item['id']) }}" style="color: #dc3545; font-weight: bold; text-decoration: none;">Remove</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" style="text-align: center;">No stock added yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" style="border-left: 5px solid #dc3545; margin-top: 20px;">
+        <h3 style="color: #dc3545 !important;">🚑 Blood Requests Pending Action</h3>
+        <div style="overflow-x: auto;">
+            <table border="1" cellpadding="8">
+                <thead style="background-color: #dc3545;">
+                    <tr>
+                        <th>Patient Name</th>
+                        <th>Requested By</th>
+                        <th>Hospital & Location</th>
+                        <th>Group</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in requests %}
+                    <tr>
+                        <td>{{ req['patient_name'] }}</td>
+                        <td>
+                            {{ req['requester_name'] }}<br>
+                            <small>📞 {{ req['requester_contact'] }}</small>
+                        </td>
+                        <td>
+                            <div style="font-size: 0.9rem;">{{ req['address'] }}</div>
+                            <strong style="color: #0056b3; font-size: 0.9rem;">{{ req['district'] }}</strong>
+                        </td>
+                        <td class="blood-type">{{ req['blood_group'] }}</td>
+                        <td><span class="status-badge status-{{ req['status']|lower }}">{{ req['status'] }}</span></td>
+                        <td>
+                            {% if req['status'] == 'Pending' %}
+                            <div style="display: flex; gap: 5px;">
+                                <a href="{{ url_for('update_status', request_id=req['id'], action='approve') }}">
+                                    <button style="background: #28a745; padding: 5px 10px; width: auto;">✔ Approve</button>
+                                </a>
+                                <a href="{{ url_for('update_status', request_id=req['id'], action='reject') }}">
+                                    <button style="background: #dc3545; padding: 5px 10px; width: auto;">✖ Reject</button>
+                                </a>
+                            </div>
+                            {% else %}
+                            <span style="color:#888;">Processed</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" style="text-align: center;">No requests at the moment.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+        
+        <div class="card" style="border-left: 5px solid #28a745;">
+            <h3 style="color: #28a745 !important;">❤️ Registered Donors</h3>
+            <table border="1" cellpadding="8">
+                <thead style="background-color: #28a745;">
+                    <tr><th>Name</th><th>Blood Group</th><th>Contact</th></tr>
+                </thead>
+                <tbody>
+                    {% for donor in donors %}
+                    <tr>
+                        <td style="font-weight: 500;">{{ donor['username'] }}</td>
+                        <td class="blood-type">{{ donor['blood_group'] }}</td>
+                        <td>{{ donor['contact'] }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" style="text-align: center;">No donors registered.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card" style="border-left: 5px solid #ffc107;">
+            <h3 style="color: #d39e00 !important;">🏥 Registered Requesters</h3>
+            <table border="1" cellpadding="8">
+                <thead style="background-color: #ffc107; color: #333;">
+                    <tr><th>Name</th><th>Blood Group</th><th>Contact</th></tr>
+                </thead>
+                <tbody>
+                    {% for requester in requesters %}
+                    <tr>
+                        <td style="font-weight: 500;">{{ requester['username'] }}</td>
+                        <td class="blood-type">{{ requester['blood_group'] }}</td>
+                        <td>{{ requester['contact'] }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" style="text-align: center;">No requesters registered.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

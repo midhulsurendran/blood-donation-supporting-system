@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="register-container">
+    <div class="form-box register-card">
+        
+        {% if reg_role == 'donor' %}
+            <h2 style="color: #d9534f;">❤️ Register as a Donor</h2>
+            <p style="text-align: center; color: #666; margin-bottom: 20px;">Save lives by joining our donor network.</p>
+        {% else %}
+            <h2 style="color: #0056b3;">🚑 Request Blood</h2>
+            <p style="text-align: center; color: #666; margin-bottom: 20px;">Create an account to submit emergency requests.</p>
+        {% endif %}
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}<div class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('register', role=reg_role) }}" method="POST">
+            <div class="input-group">
+                <label>Username</label>
+                <input type="text" name="username" required>
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" name="password" required>
+            </div>
+            <div class="input-group">
+                <label>Your Blood Group</label>
+                <select name="blood_group" required>
+                    <option value="">Select Group</option>
+                    <option value="A+">A+</option><option value="A-">A-</option>
+                    <option value="B+">B+</option><option value="B-">B-</option>
+                    <option value="O+">O+</option><option value="O-">O-</option>
+                    <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Contact Number</label>
+                <input type="text" name="contact" required>
+            </div>
+
+            <button type="submit" class="btn-primary" style="margin-top: 10px; {% if reg_role == 'requester' %} background-color: #0056b3; {% endif %}">
+                Complete Registration
+            </button>
+        </form>
+        
+        <div class="form-footer"><p>Already have an account? <a href="{{ url_for('login') }}">Login here</a>.</p></div>
+    </div>
+</div>
+{% endblock %}

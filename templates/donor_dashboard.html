@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    body { background: url('https://images.unsplash.com/photo-1615461066159-fea0960485d5?q=80&w=1916&auto=format&fit=crop') no-repeat center center fixed !important; background-size: cover !important; }
+    .dashboard-container { background: rgba(255, 255, 255, 0.95); padding: 30px; border-radius: 20px; box-shadow: 0 0 25px rgba(217, 83, 79, 0.3); border-top: 8px solid #d9534f; }
+</style>
+
+<div class="dashboard dashboard-container">
+    <h1 style="color: #d9534f;">❤️ Hello, {{ user }} (Donor)</h1>
+    <p>Thank you for your commitment to saving lives. Check where your blood is needed below.</p>
+
+    <div class="card" style="border-left: 5px solid #d9534f; margin-top: 20px;">
+        <h3 style="color: #d9534f;">🚨 Active Blood Requests</h3>
+        <p style="color: #666; font-size: 0.9rem; margin-bottom: 10px;">These patients currently need blood. You can contact the requester directly and view the hospital location.</p>
+        <div style="overflow-x: auto;">
+            <table border="1" cellpadding="8">
+                <thead>
+                    <tr>
+                        <th>Patient Name</th>
+                        <th>Needed Group</th>
+                        <th>Hospital / Location</th>
+                        <th>Contact Number</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in requests %}
+                    <tr>
+                        <td style="font-weight: 500;">{{ req['patient_name'] }}</td>
+                        <td class="blood-type">{{ req['blood_group'] }}</td>
+                        <td>
+                            <div style="font-size: 0.9rem;">{{ req['address'] }}</div>
+                            <strong style="color: #0056b3; font-size: 0.9rem;">{{ req['district'] }}</strong>
+                        </td>
+                        <td style="font-weight: bold; color: #333;">{{ req['requester_contact'] }}</td>
+                        <td>
+                            <span class="status-badge status-{{ req['status']|lower }}">{{ req['status'] }}</span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" style="text-align: center; color: #888; padding: 20px;">No active requests right now.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" style="background-color: #fff5f5; margin-top: 20px;">
+        <h3 style="color: #c9302c;">🏥 Hospital Inventories</h3>
+        <p style="color: #666; font-size: 0.9rem; margin-bottom: 10px;">Check which hospitals are low on stock.</p>
+        <table border="1" cellpadding="8" style="background: white;">
+            <thead>
+                <tr>
+                    <th>Hospital</th>
+                    <th>Group</th>
+                    <th>Units Available</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in inventory %}
+                <tr>
+                    <td>{{ item['hospital_name'] }}</td>
+                    <td class="blood-type">{{ item['blood_group'] }}</td>
+                    <td style="{% if item['quantity'] < 5 %}color: red; font-weight: bold;{% endif %}">{{ item['quantity'] }} Units</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

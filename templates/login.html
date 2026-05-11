@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="login-container">
+    <div class="form-box login-card">
+        <h2 style="color: #d9534f;">🩸 Welcome Back</h2>
+        <p style="text-align: center; color: #666; margin-bottom: 20px;">
+            Login to manage blood requests and donations.
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('login') }}" method="POST">
+            <div class="input-group">
+                <label>Username</label>
+                <input type="text" name="username" placeholder="Enter your username" required>
+            </div>
+
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Enter your password" required>
+            </div>
+
+            <button type="submit" class="btn-primary" style="margin-top: 10px;">Login</button>
+        </form>
+        
+        <div class="form-footer">
+            <p><a href="{{ url_for('forgot_password') }}" style="color: #666;">Forgot Password?</a></p>
+            <hr style="margin: 15px 0; border: 0; border-top: 1px solid #eee;">
+            <p>New here? <a href="{{ url_for('welcome') }}">Create an Account</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    body {
+        background: url('https://images.unsplash.com/photo-1615461066159-fea0960485d5?q=80&w=1916&auto=format&fit=crop') no-repeat center center fixed !important;
+        background-size: cover !important;
+    }
+    .dashboard-container {
+        background: rgba(255, 255, 255, 0.9);
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 0 25px rgba(217, 83, 79, 0.3);
+    }
+    .card {
+        border-left: 5px solid #d9534f;
+        background: white;
+    }
+</style>
+
+<div class="dashboard dashboard-container">
+    
+    <div class="card">
+        <h1 style="color: #d9534f;">👋 Hello, {{ user }}</h1>
+        <p>Check hospital blood availability below.</p>
+    </div>
+
+    <div class="card" style="background-color: #fff5f5;">
+        <h3 style="color: #c9302c;">🏥 Hospital Blood Availability</h3>
+        <table border="1" cellpadding="8">
+            <thead>
+                <tr>
+                    <th>Hospital Name</th>
+                    <th>Location</th>
+                    <th>Blood Group</th>
+                    <th>Units</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in inventory %}
+                <tr>
+                    <td style="font-weight: bold;">{{ item['hospital_name'] }}</td>
+                    <td>{{ item['location'] }}</td>
+                    <td class="blood-type">{{ item['blood_group'] }}</td>
+                    <td>{{ item['quantity'] }} Units</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4">No blood stock information available.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+        
+        <div class="card">
+            <h3>🚑 Request Blood</h3>
+            <form action="{{ url_for('add_request') }}" method="POST">
+                <input type="text" name="patient_name" placeholder="Patient Name" required>
+                <select name="blood_group" required>
+                    <option value="A+">A+</option><option value="A-">A-</option>
+                    <option value="B+">B+</option><option value="B-">B-</option>
+                    <option value="O+">O+</option><option value="O-">O-</option>
+                    <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                </select>
+                <button type="submit" class="btn-primary">Submit</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>📄 My Requests</h3>
+            <table border="1" cellpadding="8">
+                <thead><tr><th>Patient</th><th>Group</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for req in my_requests %}
+                    <tr>
+                        <td>{{ req['patient_name'] }}</td>
+                        <td class="blood-type">{{ req['blood_group'] }}</td>
+                        <td><span class="status-badge status-{{ req['status']|lower }}">{{ req['status'] }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    {% if matched_donors %}
+    <div class="card" style="margin-top:20px; border: 2px solid #c3e6cb;">
+        <h3>✅ Matched Donors</h3>
+        <table border="1" cellpadding="8">
+            <thead><tr><th>Name</th><th>Group</th><th>Contact</th></tr></thead>
+            <tbody>
+                {% for donor in matched_donors %}
+                <tr>
+                    <td>{{ donor['username'] }}</td>
+                    <td class="blood-type">{{ donor['blood_group'] }}</td>
+                    <td>{{ donor['contact'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
